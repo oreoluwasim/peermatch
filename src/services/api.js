@@ -1,0 +1,182 @@
+const BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+
+function authHeaders() {
+  const token = localStorage.getItem('token')
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  }
+}
+
+async function handleResponse(res) {
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(err || 'Request failed')
+  }
+  return res.json()
+}
+
+// ── Auth ──────────────────────────────────────────────
+export const register = (data) =>
+  fetch(`${BASE}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).then(handleResponse)
+
+export const login = (data) =>
+  fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).then(handleResponse)
+
+// ── Learner ───────────────────────────────────────────
+export const getDashboard = () =>
+  fetch(`${BASE}/learner/dashboard`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const updateProfile = (data) =>
+  fetch(`${BASE}/learner/profile`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(data)
+  }).then(handleResponse)
+
+// ── Matching ──────────────────────────────────────────
+export const getMatches = () =>
+  fetch(`${BASE}/match/results`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const requestMatch = (tutorId, subject, matchType) =>
+  fetch(`${BASE}/match/request/${tutorId}`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ subject, match_type: matchType })
+  }).then(handleResponse)
+
+export const getIncomingRequests = () =>
+  fetch(`${BASE}/match/requests/incoming`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const respondToMatch = (matchId, action) =>
+  fetch(`${BASE}/match/request/${matchId}/respond?action=${action}`, {
+    method: 'PUT',
+    headers: authHeaders()
+  }).then(handleResponse)
+
+// ── Tutor ─────────────────────────────────────────────
+export const getTutorDashboard = () =>
+  fetch(`${BASE}/tutor/dashboard`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+// ── AI Study Bot ──────────────────────────────────────
+export const uploadMaterial = (file) => {
+  const fd = new FormData()
+  fd.append('file', file)
+  return fetch(`${BASE}/ai/upload`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+    body: fd
+  }).then(handleResponse)
+}
+
+export const getMaterials = () =>
+  fetch(`${BASE}/ai/materials`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const queryAI = (query, fileIds = []) =>
+  fetch(`${BASE}/ai/query`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ query, file_ids: fileIds })
+  }).then(handleResponse)
+
+// ── Admin ─────────────────────────────────────────────
+export const getAdminDashboard = () =>
+  fetch(`${BASE}/admin/dashboard`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getAllUsers = () =>
+  fetch(`${BASE}/admin/users`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const suspendUser = (userId) =>
+  fetch(`${BASE}/admin/users/${userId}/suspend`, {
+    method: 'PUT',
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getPendingVerifications = () =>
+  fetch(`${BASE}/admin/verifications`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const approveVerification = (verificationId, action) =>
+  fetch(`${BASE}/admin/verifications/${verificationId}/approve?action=${action}`, {
+    method: 'PUT',
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const bookSession = (data) =>
+  fetch(`${BASE}/learner/sessions/book`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(data)
+  }).then(handleResponse)
+
+export const getSessions = () =>
+  fetch(`${BASE}/learner/sessions`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getTutorSessions = () =>
+  fetch(`${BASE}/tutor/sessions`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const submitVerification = (subjects, file) => {
+  const fd = new FormData()
+  fd.append('subjects', subjects.join(','))
+  fd.append('file', file)
+  return fetch(`${BASE}/admin/verifications`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+    // No Content-Type header — browser sets it automatically for FormData
+    body: fd
+  }).then(handleResponse)
+}
+
+export const getContacts = () =>
+  fetch(`${BASE}/messages/contacts`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getConversation = (otherUserId) =>
+  fetch(`${BASE}/messages/${otherUserId}`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const sendMessage = (receiverId, content) =>
+  fetch(`${BASE}/messages/send`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ receiver_id: receiverId, content })
+  }).then(handleResponse)
+
+export const getTutorEarnings = () =>
+  fetch(`${BASE}/tutor/earnings`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getTutorLearners = () =>
+  fetch(`${BASE}/tutor/learners`, {
+    headers: authHeaders()
+  }).then(handleResponse)
