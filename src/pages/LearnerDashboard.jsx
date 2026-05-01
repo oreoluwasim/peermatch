@@ -8,7 +8,7 @@ import MatchCard from '../components/MatchCard'
 
 export default function LearnerDashboard() {
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -18,6 +18,18 @@ export default function LearnerDashboard() {
       .catch(() => logout())
       .finally(() => setLoading(false))
   }, [])
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '—'
+    try {
+      return new Date(dateStr).toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      })
+    } catch {
+      return dateStr
+    }
+  }
 
   if (loading) return (
     <div className="flex h-screen items-center justify-center bg-gray-50">
@@ -29,7 +41,7 @@ export default function LearnerDashboard() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <main className="flex-1 overflow-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -98,7 +110,7 @@ export default function LearnerDashboard() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium text-gray-900">{s.subject}</p>
-                    <p className="text-xs text-gray-500">{s.scheduledTime}</p>
+                    <p className="text-xs text-gray-500">{formatDate(s.scheduledTime)}</p>
                   </div>
                 </div>
               ))
