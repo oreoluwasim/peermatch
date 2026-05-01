@@ -45,6 +45,11 @@ export const updateProfile = (data) =>
   }).then(handleResponse)
 
 // ── Matching ──────────────────────────────────────────
+export const getProfileStatus = () =>
+  fetch(`${BASE}/learner/profile-status`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+  
 export const getMatches = () =>
   fetch(`${BASE}/match/results`, {
     headers: authHeaders()

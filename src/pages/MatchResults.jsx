@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import { getMatches, requestMatch } from '../services/api'
+import { useProfileCheck } from '../services/useProfileCheck'
 
 export default function MatchResults() {
+  const profileReady = useProfileCheck()
   const navigate = useNavigate()
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
@@ -31,9 +33,21 @@ export default function MatchResults() {
     filter === 'Tutor' ? true : false
   )
 
+  if (profileReady === null) return (
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
+      <main className="flex-1 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p className="text-sm text-gray-500">Checking profile...</p>
+        </div>
+      </main>
+    </div>
+  )
+
   if (loading) return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <main className="flex-1 flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -46,7 +60,7 @@ export default function MatchResults() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <main className="flex-1 overflow-auto p-6">
         <div className="mb-6">
           <h1 className="text-xl font-medium text-gray-900">Match results</h1>

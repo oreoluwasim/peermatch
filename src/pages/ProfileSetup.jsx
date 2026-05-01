@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../services/authContext'
 import { updateProfile } from '../services/api'
 
 const styleOpts = ['Visual', 'Auditory', 'Reading / Writing', 'Kinesthetic']
@@ -10,6 +11,9 @@ const slots = ['Mon AM','Mon PM','Tue AM','Tue PM','Wed AM','Wed PM','Thu AM','T
 
 export default function ProfileSetup() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const initials = `${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}`.toUpperCase()
+
   const [dept, setDept] = useState('')
   const [year, setYear] = useState('')
   const [gpa, setGpa] = useState(3)
@@ -72,7 +76,9 @@ export default function ProfileSetup() {
       <div className="bg-white border border-gray-100 rounded-2xl p-8 w-full max-w-xl">
 
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-sm font-medium text-purple-800">OS</div>
+          <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-sm font-medium text-purple-800">
+            {initials}
+          </div>
           <div>
             <p className="text-sm font-medium text-gray-900">Set up your learner profile</p>
             <p className="text-xs text-gray-500">Helps the ML engine find your best-fit peers</p>
