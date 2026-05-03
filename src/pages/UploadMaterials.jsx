@@ -114,8 +114,8 @@ export default function UploadMaterials() {
           </div>
         ) : (
           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-            <div className="grid grid-cols-5 px-4 py-2 border-b border-gray-100 bg-gray-50 text-xs font-medium text-gray-500 items-center">
-              <div className="flex items-center gap-3">
+            <div className="grid grid-cols-12 px-4 py-2 border-b border-gray-100 bg-gray-50 text-xs font-medium text-gray-500 items-center">
+              <div className="col-span-5 flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={selected.length === files.length && files.length > 0}
@@ -124,21 +124,22 @@ export default function UploadMaterials() {
                 />
                 <span>File name</span>
               </div>
-              <span>Course</span>
-              <span>Uploaded</span>
-              <span>Status</span>
-              <span></span>
+              <span className="col-span-2">Course</span>
+              <span className="col-span-2">Uploaded</span>
+              <span className="col-span-2">Status</span>
+              <span className="col-span-1"></span>
             </div>
+
             {files.map((f) => (
-              <div key={f.id} className={`grid grid-cols-5 px-4 py-3 border-b border-gray-50 last:border-0 items-center transition-colors ${selected.includes(f.id) ? 'bg-red-50' : ''}`}>
-                <div className="flex items-center gap-3">
+              <div key={f.id} className={`grid grid-cols-12 px-4 py-3 border-b border-gray-50 last:border-0 items-center transition-colors ${selected.includes(f.id) ? 'bg-red-50' : ''}`}>
+                <div className="col-span-5 flex items-center gap-3">
                   <input
                     type="checkbox"
                     checked={selected.includes(f.id)}
                     onChange={() => toggleSelect(f.id)}
                     className="rounded border-gray-300 text-purple-600"
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <div className="w-7 h-7 bg-purple-50 rounded flex items-center justify-center flex-shrink-0">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#534AB7" strokeWidth="1.5">
                         <rect x="1" y="0.5" width="10" height="11" rx="1.5"/>
@@ -147,18 +148,18 @@ export default function UploadMaterials() {
                     <span className="text-sm text-gray-900 truncate">{f.filename}</span>
                   </div>
                 </div>
-                <span className="text-sm text-gray-500">{f.course || 'Uncategorised'}</span>
-                <span className="text-sm text-gray-500">
+                <span className="col-span-2 text-sm text-gray-500">{f.course || 'Uncategorised'}</span>
+                <span className="col-span-2 text-sm text-gray-500">
                   {f.created_at ? new Date(f.created_at).toLocaleDateString('en-GB', {
                     day: 'numeric', month: 'short', year: 'numeric'
                   }) : '—'}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded-full w-fit ${
+                <span className={`col-span-2 text-xs px-2 py-0.5 rounded-full w-fit ${
                   f.is_indexed ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'
                 }`}>
                   {f.is_indexed ? 'Indexed' : 'Processing'}
                 </span>
-                <div className="flex justify-end">
+                <div className="col-span-1 flex justify-end">
                   <button
                     onClick={() => { setSelected([f.id]); setConfirmDelete(true) }}
                     className="text-xs text-gray-400 hover:text-red-600 transition-colors">
@@ -174,13 +175,15 @@ export default function UploadMaterials() {
         {confirmDelete && (
           <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
             <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
-              <h2 className="text-base font-medium text-gray-900 mb-2">Delete {selected.length} file{selected.length > 1 ? 's' : ''}?</h2>
+              <h2 className="text-base font-medium text-gray-900 mb-2">
+                Delete {selected.length} file{selected.length > 1 ? 's' : ''}?
+              </h2>
               <p className="text-sm text-gray-500 mb-6">
                 This will permanently remove the selected file{selected.length > 1 ? 's' : ''} and their indexed data. This cannot be undone.
               </p>
               <div className="flex gap-3">
                 <button
-                  onClick={() => setConfirmDelete(false)}
+                  onClick={() => { setConfirmDelete(false); setSelected([]) }}
                   className="flex-1 py-2.5 border border-gray-200 text-gray-600 text-sm rounded-lg hover:bg-gray-50 transition-colors">
                   Cancel
                 </button>
