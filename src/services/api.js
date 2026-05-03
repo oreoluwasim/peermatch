@@ -49,7 +49,7 @@ export const getProfileStatus = () =>
   fetch(`${BASE}/learner/profile-status`, {
     headers: authHeaders()
   }).then(handleResponse)
-  
+
 export const getMatches = () =>
   fetch(`${BASE}/match/results`, {
     headers: authHeaders()
@@ -73,11 +73,51 @@ export const respondToMatch = (matchId, action) =>
     headers: authHeaders()
   }).then(handleResponse)
 
+export const bookSession = (data) =>
+  fetch(`${BASE}/learner/sessions/book`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(data)
+  }).then(handleResponse)
+
+export const getSessions = () =>
+  fetch(`${BASE}/learner/sessions`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+
 // ── Tutor ─────────────────────────────────────────────
 export const getTutorDashboard = () =>
   fetch(`${BASE}/tutor/dashboard`, {
     headers: authHeaders()
   }).then(handleResponse)
+
+export const getTutorEarnings = () =>
+  fetch(`${BASE}/tutor/earnings`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getTutorLearners = () =>
+  fetch(`${BASE}/tutor/learners`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const getTutorSessions = () =>
+  fetch(`${BASE}/tutor/sessions`, {
+    headers: authHeaders()
+  }).then(handleResponse)
+
+export const submitVerification = (subjects, file) => {
+  const fd = new FormData()
+  fd.append('subjects', subjects.join(','))
+  fd.append('file', file)
+  return fetch(`${BASE}/admin/verifications`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+    // No Content-Type header — browser sets it automatically for FormData
+    body: fd
+  }).then(handleResponse)
+}
 
 // ── AI Study Bot ──────────────────────────────────────
 export const uploadMaterial = (file) => {
@@ -130,35 +170,8 @@ export const approveVerification = (verificationId, action) =>
     headers: authHeaders()
   }).then(handleResponse)
 
-export const bookSession = (data) =>
-  fetch(`${BASE}/learner/sessions/book`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify(data)
-  }).then(handleResponse)
 
-export const getSessions = () =>
-  fetch(`${BASE}/learner/sessions`, {
-    headers: authHeaders()
-  }).then(handleResponse)
-
-export const getTutorSessions = () =>
-  fetch(`${BASE}/tutor/sessions`, {
-    headers: authHeaders()
-  }).then(handleResponse)
-
-export const submitVerification = (subjects, file) => {
-  const fd = new FormData()
-  fd.append('subjects', subjects.join(','))
-  fd.append('file', file)
-  return fetch(`${BASE}/admin/verifications`, {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-    // No Content-Type header — browser sets it automatically for FormData
-    body: fd
-  }).then(handleResponse)
-}
-
+// ── Messages ──────────────────────────────────────────────
 export const getContacts = () =>
   fetch(`${BASE}/messages/contacts`, {
     headers: authHeaders()
@@ -176,12 +189,16 @@ export const sendMessage = (receiverId, content) =>
     body: JSON.stringify({ receiver_id: receiverId, content })
   }).then(handleResponse)
 
-export const getTutorEarnings = () =>
-  fetch(`${BASE}/tutor/earnings`, {
-    headers: authHeaders()
+
+// ── Payments ──────────────────────────────────────────────
+export const initializePayment = (sessionId, amount) =>
+  fetch(`${BASE}/payments/initialize`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ session_id: sessionId, amount })
   }).then(handleResponse)
 
-export const getTutorLearners = () =>
-  fetch(`${BASE}/tutor/learners`, {
+export const verifyPayment = (reference) =>
+  fetch(`${BASE}/payments/verify/${reference}`, {
     headers: authHeaders()
   }).then(handleResponse)

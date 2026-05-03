@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
-import { bookSession, getMatches } from '../services/api'
+import { bookSession, getMatches, initializePayment } from '../services/api'
 
 const times = ['9:00 AM','10:00 AM','11:00 AM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM']
+const SESSION_RATE = 1500 // ₦1,500 per session
 
 export default function BookSession() {
   const navigate = useNavigate()
@@ -14,14 +15,15 @@ export default function BookSession() {
   const [time, setTime] = useState('')
   const [format, setFormat] = useState('')
   const [booked, setBooked] = useState(false)
+  const [sessionId, setSessionId] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [payLoading, setPayLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     getMatches()
       .then(data => {
         const matches = data.matches || []
-        // Map matches to tutor options
         setTutors(matches.map(m => ({
           id: m.tutor_id,
           name: m.name,
@@ -46,12 +48,13 @@ export default function BookSession() {
         '4:00 PM': '16:00', '5:00 PM': '17:00'
       }
       const scheduledTime = `${date}T${timeMap[time]}:00`
-      await bookSession({
+      const result = await bookSession({
         tutor_id: tutor,
         subject: selectedTutor?.subject,
         scheduled_time: scheduledTime,
         format: format
       })
+      setSessionId(result.session_id)
       setBooked(true)
     } catch (err) {
       setError('Could not book session. Please try again.')
@@ -60,11 +63,24 @@ export default function BookSession() {
     }
   }
 
+  const handlePayNow = async () => {
+    setPayLoading(true)
+    try {
+      const result = await initializePayment(sessionId, SESSION_RATE)
+      // Redirect to Paystack checkout
+      window.location.href = result.authorization_url
+    } catch (err) {
+      setError('Could not initialize payment. Please try again.')
+    } finally {
+      setPayLoading(false)
+    }
+  }
+
   if (booked) return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
       <main className="flex-1 flex items-center justify-center">
-        <div className="text-center">
+        <div className="text-center max-w-sm">
           <div className="w-14 h-14 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" strokeWidth="2">
               <path d="M20 6L9 17l-5-5"/>
@@ -73,17 +89,39 @@ export default function BookSession() {
           <p className="text-lg font-medium text-gray-900 mb-1">Session booked!</p>
           <p className="text-sm text-gray-500 mb-6">
             Your session with {tutors.find(t => t.id === tutor)?.name} has been saved.
+            Complete payment to confirm your slot.
           </p>
-          <div className="flex gap-3 justify-center">
-            <button onClick={() => navigate('/sessions')}
-              className="bg-purple-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-purple-800">
-              View sessions
-            </button>
-            <button onClick={() => navigate('/dashboard')}
-              className="border border-gray-200 px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50">
-              Dashboard
+
+          {/* Payment card */}
+          <div className="bg-white border border-gray-100 rounded-xl p-5 mb-4 text-left">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-medium text-gray-900">Session payment</p>
+              <span className="text-sm font-medium text-gray-900">₦{SESSION_RATE.toLocaleString()}</span>
+            </div>
+            <div className="text-xs text-gray-500 space-y-1 mb-4">
+              <p>Tutor: {tutors.find(t => t.id === tutor)?.name}</p>
+              <p>Subject: {tutors.find(t => t.id === tutor)?.subject}</p>
+              <p>Date: {date} at {time}</p>
+              <p>Format: {format}</p>
+            </div>
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 rounded-lg mb-3">
+                {error}
+              </div>
+            )}
+            <button
+              onClick={handlePayNow}
+              disabled={payLoading}
+              className="w-full py-2.5 bg-purple-700 text-white rounded-lg text-sm font-medium hover:bg-purple-800 disabled:opacity-40 transition-colors">
+              {payLoading ? 'Redirecting to Paystack...' : '💳 Pay ₦1,500 now'}
             </button>
           </div>
+
+          <button
+            onClick={() => navigate('/sessions')}
+            className="text-sm text-gray-400 hover:text-gray-600">
+            Pay later — view sessions
+          </button>
         </div>
       </main>
     </div>
@@ -168,11 +206,17 @@ export default function BookSession() {
             </div>
           </div>
 
+          {/* Price indicator */}
+          <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 flex items-center justify-between">
+            <p className="text-sm text-gray-600">Session fee</p>
+            <p className="text-sm font-medium text-gray-900">₦1,500</p>
+          </div>
+
           <button
             disabled={!tutor || !date || !time || !format || loading}
             onClick={handleBook}
             className="w-full py-2.5 bg-purple-700 text-white rounded-lg text-sm font-medium hover:bg-purple-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            {loading ? 'Booking...' : 'Confirm booking'}
+            {loading ? 'Booking...' : 'Confirm booking →'}
           </button>
         </div>
       </main>
