@@ -15,6 +15,7 @@ export default function AIStudyBot() {
   const [mode, setMode] = useState('Practice questions')
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const bottomRef = useRef()
 
   useEffect(() => {
@@ -35,7 +36,6 @@ export default function AIStudyBot() {
     setFiles(prev => [...prev, tempFile])
     try {
       await uploadMaterial(file)
-      // Refresh materials list from API to get real data
       const data = await getMaterials()
       setFiles(data.materials || [])
       setMessages(prev => [...prev, {
@@ -55,14 +55,17 @@ export default function AIStudyBot() {
     }
   }
 
-const handleDelete = async (fileId) => {
-  try {
-    await deleteMaterial(fileId)
-    setFiles(prev => prev.filter(f => f.id !== fileId))
-  } catch {
-    alert('Could not delete file.')
+  const handleDelete = async () => {
+    if (!confirmDeleteId) return
+    try {
+      await deleteMaterial(confirmDeleteId)
+      setFiles(prev => prev.filter(f => f.id !== confirmDeleteId))
+    } catch {
+      alert('Could not delete file.')
+    } finally {
+      setConfirmDeleteId(null)
+    }
   }
-}
 
   const send = async () => {
     if (!input.trim() || loading) return
@@ -230,7 +233,7 @@ const handleDelete = async (fileId) => {
                   </div>
                   {f.id && (
                     <button
-                      onClick={() => handleDelete(f.id)}
+                      onClick={() => setConfirmDeleteId(f.id)}
                       className="text-gray-300 hover:text-red-500 transition-colors flex-shrink-0"
                       title="Remove file">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -258,17 +261,40 @@ const handleDelete = async (fileId) => {
             </button>
           ))}
 
-          {/* Updated status indicator */}
           <div className="mt-auto pt-3 border-t border-gray-100">
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-teal-500"></div>
               <p className="text-xs text-gray-500">Gemini AI active</p>
             </div>
-            <p className="text-xs text-gray-400 mt-0.5 pl-3.5">gemini-1.5-flash · RAG enabled</p>
+            <p className="text-xs text-gray-400 mt-0.5 pl-3.5">gemini-2.5-flash · RAG enabled</p>
           </div>
         </div>
 
       </div>
+
+      {/* Delete confirmation modal */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
+            <h2 className="text-base font-medium text-gray-900 mb-2">Remove this file?</h2>
+            <p className="text-sm text-gray-500 mb-6">
+              This will permanently remove the file and its indexed data from your study bot. This cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setConfirmDeleteId(null)}
+                className="flex-1 py-2.5 border border-gray-200 text-gray-600 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="flex-1 py-2.5 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors">
+                Yes, remove
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
