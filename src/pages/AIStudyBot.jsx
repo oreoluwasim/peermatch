@@ -31,22 +31,20 @@ export default function AIStudyBot() {
     if (!e.target.files.length) return
     const file = e.target.files[0]
     setUploading(true)
-    const tempFile = { name: file.name, status: 'indexing' }
+    const tempFile = { filename: file.name, is_indexed: false, temp: true }
     setFiles(prev => [...prev, tempFile])
     try {
-      const result = await uploadMaterial(file)
-      setFiles(prev => prev.map(f =>
-        f.name === file.name
-          ? { ...f, id: result.id, status: result.status }
-          : f
-      ))
+      await uploadMaterial(file)
+      // Refresh materials list from API to get real data
+      const data = await getMaterials()
+      setFiles(data.materials || [])
       setMessages(prev => [...prev, {
         role: 'bot',
         text: `I have indexed "${file.name}" and it is now ready to query. What would you like to know about it?`,
         source: null
       }])
     } catch (err) {
-      setFiles(prev => prev.filter(f => f.name !== file.name))
+      setFiles(prev => prev.filter(f => !f.temp))
       setMessages(prev => [...prev, {
         role: 'bot',
         text: 'Sorry, I could not index that file. Please try again with a PDF or text file.',
@@ -55,6 +53,11 @@ export default function AIStudyBot() {
     } finally {
       setUploading(false)
     }
+  }
+
+  const handleDelete = async (fileId) => {
+    // Remove from UI immediately
+    setFiles(prev => prev.filter(f => f.id !== fileId))
   }
 
   const send = async () => {
@@ -73,12 +76,8 @@ export default function AIStudyBot() {
     setMessages(prev => [...prev, { role: 'user', text: question }])
     setInput('')
     setLoading(true)
-
     setMessages(prev => [...prev, {
-      role: 'bot',
-      text: '...',
-      source: null,
-      isLoading: true
+      role: 'bot', text: '...', source: null, isLoading: true
     }])
 
     try {
@@ -97,7 +96,7 @@ export default function AIStudyBot() {
         ...prev.filter(m => !m.isLoading),
         {
           role: 'bot',
-          text: 'Sorry, I could not process your query. Make sure Ollama is running and you have uploaded some materials.',
+          text: 'Sorry, I could not process your query. Please try again.',
           source: null
         }
       ])
@@ -108,19 +107,20 @@ export default function AIStudyBot() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <div className="flex-1 flex overflow-hidden">
 
+        {/* Chat area */}
         <div className="flex-1 flex flex-col">
           <div className="bg-white border-b border-gray-100 px-6 py-3 flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-900">AI study bot</p>
               <p className="text-xs text-gray-500">
-                Powered by Ollama + RAG · answers grounded in your notes
+                Powered by Gemini + RAG · answers grounded in your notes
               </p>
             </div>
             <span className="text-xs bg-purple-50 text-purple-800 border border-purple-200 px-3 py-1 rounded-full">
-              {files.filter(f => f.status === 'indexed').length} files in context
+              {files.filter(f => f.is_indexed).length} files in context
             </span>
           </div>
 
@@ -184,6 +184,7 @@ export default function AIStudyBot() {
           </div>
         </div>
 
+        {/* Sidebar */}
         <div className="w-56 bg-white border-l border-gray-100 p-4 flex flex-col">
           <p className="text-xs font-medium text-gray-900 mb-1">Uploaded materials</p>
           <p className="text-xs text-gray-500 mb-3">Bot answers from these only</p>
@@ -202,9 +203,9 @@ export default function AIStudyBot() {
           {files.length === 0 ? (
             <p className="text-xs text-gray-400 text-center py-4">No files uploaded yet</p>
           ) : (
-            <div className="space-y-2 mb-4">
+            <div className="space-y-2 mb-4 overflow-auto flex-1">
               {files.map((f, i) => (
-                <div key={i} className="flex items-center gap-2 p-2 border border-gray-100 rounded-lg">
+                <div key={f.id || i} className="flex items-center gap-2 p-2 border border-gray-100 rounded-lg">
                   <div className="w-7 h-7 bg-purple-50 rounded flex items-center justify-center flex-shrink-0">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#534AB7" strokeWidth="1.5">
                       <rect x="1" y="0.5" width="10" height="11" rx="1.5"/>
@@ -212,15 +213,27 @@ export default function AIStudyBot() {
                     </svg>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-gray-900 truncate">{f.name}</p>
+                    <p className="text-xs font-medium text-gray-900 truncate">
+                      {f.filename || f.name || 'Unknown file'}
+                    </p>
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                      f.is_indexed
+                        ? 'bg-teal-50 text-teal-700'
+                        : 'bg-amber-50 text-amber-700'
+                    }`}>
+                      {f.is_indexed ? 'Ready' : 'Indexing'}
+                    </span>
                   </div>
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-                    f.status === 'indexed'
-                      ? 'bg-teal-50 text-teal-700'
-                      : 'bg-amber-50 text-amber-700'
-                  }`}>
-                    {f.status === 'indexed' ? 'Ready' : 'Indexing'}
-                  </span>
+                  {f.id && (
+                    <button
+                      onClick={() => handleDelete(f.id)}
+                      className="text-gray-300 hover:text-red-500 transition-colors flex-shrink-0"
+                      title="Remove file">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M2 2l8 8M10 2l-8 8"/>
+                      </svg>
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -241,12 +254,13 @@ export default function AIStudyBot() {
             </button>
           ))}
 
+          {/* Updated status indicator */}
           <div className="mt-auto pt-3 border-t border-gray-100">
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-teal-500"></div>
-              <p className="text-xs text-gray-500">Ollama running locally</p>
+              <p className="text-xs text-gray-500">Gemini AI active</p>
             </div>
-            <p className="text-xs text-gray-400 mt-0.5 pl-3.5">llama3.2 · free & private</p>
+            <p className="text-xs text-gray-400 mt-0.5 pl-3.5">gemini-1.5-flash · RAG enabled</p>
           </div>
         </div>
 
