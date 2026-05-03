@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
-import { uploadMaterial, getMaterials, queryAI } from '../services/api'
+import { uploadMaterial, getMaterials, queryAI, deleteMaterial } from '../services/api'
 
 const initialMessages = [{
   role: 'bot',
@@ -55,10 +55,14 @@ export default function AIStudyBot() {
     }
   }
 
-  const handleDelete = async (fileId) => {
-    // Remove from UI immediately
+const handleDelete = async (fileId) => {
+  try {
+    await deleteMaterial(fileId)
     setFiles(prev => prev.filter(f => f.id !== fileId))
+  } catch {
+    alert('Could not delete file.')
   }
+}
 
   const send = async () => {
     if (!input.trim() || loading) return

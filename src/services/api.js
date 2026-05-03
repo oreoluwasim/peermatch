@@ -135,6 +135,12 @@ export const getMaterials = () =>
     headers: authHeaders()
   }).then(handleResponse)
 
+export const deleteMaterial = (materialId) =>
+  fetch(`${BASE}/ai/materials/${materialId}`, {
+    method: 'DELETE',
+    headers: authHeaders()
+  }).then(handleResponse)
+
 export const queryAI = (query, fileIds = []) =>
   fetch(`${BASE}/ai/query`, {
     method: 'POST',
