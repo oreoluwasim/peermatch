@@ -8,7 +8,6 @@ import MatchCard from '../components/MatchCard'
 
 export default function LearnerDashboard() {
   const navigate = useNavigate()
-  const { logout } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -54,11 +53,8 @@ export default function LearnerDashboard() {
                 : 'Welcome back to PeerMatch'}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center text-sm font-medium text-purple-800">
-              {data.user.firstName?.[0]}{data.user.lastName?.[0]}
-            </div>
-            <button onClick={logout} className="text-xs text-gray-400 hover:text-gray-600">Sign out</button>
+          <div className="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center text-sm font-medium text-purple-800">
+            {data.user.firstName?.[0]}{data.user.lastName?.[0]}
           </div>
         </div>
 

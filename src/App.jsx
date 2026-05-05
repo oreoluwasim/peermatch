@@ -21,6 +21,7 @@ import Sessions from './pages/Sessions'
 import Earnings from './pages/Earnings'
 import VerificationForm from './pages/VerificationForm'
 import AdminDashboard from './pages/AdminDashboard'
+import AdminSettings from './pages/AdminSettings'
 import UserManagement from './pages/UserManagement'
 import TutorApprovals from './pages/TutorApprovals'
 import Disputes from './pages/Disputes'
@@ -60,6 +61,7 @@ export default function App() {
       <Route path="/tutor/profile" element={<P><TutorProfile /></P>} />
       <Route path="/tutor/settings" element={<P><TutorSettings /></P>} />
       <Route path="/admin" element={<P><AdminDashboard /></P>} />
+      <Route path="/admin/settings" element={<P><AdminSettings /></P>} />
       <Route path="/admin/users" element={<P><UserManagement /></P>} />
       <Route path="/admin/approvals" element={<P><TutorApprovals /></P>} />
       <Route path="/admin/disputes" element={<P><Disputes /></P>} />
