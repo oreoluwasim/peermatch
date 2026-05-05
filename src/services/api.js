@@ -137,6 +137,20 @@ export const submitVerification = (subjects, declaration, file1, file2) => {
   })
 }
 
+export const getTutorFullProfile = () =>
+  fetch(`${BASE}/tutor/profile/full`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const editTutorProfile = (data) =>
+  fetch(`${BASE}/tutor/profile/edit`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify(data)
+  }).then(r => r.json())
 // ── AI Study Bot ──────────────────────────────────────
 export const uploadMaterial = (file) => {
   const fd = new FormData()
