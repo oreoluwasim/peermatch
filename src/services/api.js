@@ -121,16 +121,20 @@ export const getTutorSessions = () =>
     headers: authHeaders()
   }).then(handleResponse)
 
-export const submitVerification = (subjects, file) => {
-  const fd = new FormData()
-  fd.append('subjects', subjects.join(','))
-  fd.append('file', file)
+export const submitVerification = (subjects, declaration, file1, file2) => {
+  const form = new FormData()
+  form.append('subjects', subjects.join(','))
+  form.append('declaration', declaration)
+  form.append('file', file1)
+  if (file2) form.append('file2', file2)
   return fetch(`${BASE}/admin/verifications`, {
     method: 'POST',
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-    // No Content-Type header — browser sets it automatically for FormData
-    body: fd
-  }).then(handleResponse)
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    body: form
+  }).then(r => {
+    if (!r.ok) return r.json().then(e => { throw new Error(e.detail) })
+    return r.json()
+  })
 }
 
 // ── AI Study Bot ──────────────────────────────────────
