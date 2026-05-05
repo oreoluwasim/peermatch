@@ -44,6 +44,20 @@ export const updateProfile = (data) =>
     body: JSON.stringify(data)
   }).then(handleResponse)
 
+export const getFullProfile = () =>
+  fetch(`${BASE}/learner/profile/full`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const editLearnerProfile = (data) =>
+  fetch(`${BASE}/learner/profile/edit`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify(data)
+  }).then(r => r.json())
 // ── Matching ──────────────────────────────────────────
 export const getProfileStatus = () =>
   fetch(`${BASE}/learner/profile-status`, {
