@@ -9,21 +9,21 @@ export default function Sessions() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('All')
 
- useEffect(() => {
-  getSessions()
-    .then(data => {
-      const real = (data.sessions || []).map(s => ({
-        ...s,
-        scheduledTime: new Date(s.scheduledTime).toLocaleString('en-GB', {
-          weekday: 'short', day: 'numeric', month: 'short',
-          hour: '2-digit', minute: '2-digit'
-        })
-      }))
-      setSessions(real)
-    })
-    .catch(() => {})
-    .finally(() => setLoading(false))
-}, [])
+  useEffect(() => {
+    getSessions()
+      .then(data => {
+        const real = (data.sessions || []).map(s => ({
+          ...s,
+          scheduledTime: new Date(s.scheduledTime).toLocaleString('en-GB', {
+            weekday: 'short', day: 'numeric', month: 'short',
+            hour: '2-digit', minute: '2-digit'
+          })
+        }))
+        setSessions(real)
+      })
+      .catch(() => { })
+      .finally(() => setLoading(false))
+  }, [])
 
   const mockSessions = [
     { id: 1, tutorName: 'Amara Kalu', subject: 'Data Structures', scheduledTime: 'Today · 4:00 PM', format: 'Online', status: 'upcoming' },
@@ -63,11 +63,10 @@ export default function Sessions() {
         <div className="flex gap-2 mb-4">
           {['All', 'Upcoming', 'Completed'].map(f => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${
-                filter === f
-                  ? 'bg-purple-700 text-white border-purple-700'
-                  : 'border-gray-200 text-gray-500 hover:border-gray-400'
-              }`}>{f}</button>
+              className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${filter === f
+                ? 'bg-purple-700 text-white border-purple-700'
+                : 'border-gray-200 text-gray-500 hover:border-gray-400'
+                }`}>{f}</button>
           ))}
         </div>
 
@@ -103,17 +102,24 @@ export default function Sessions() {
                   {s.scheduledTime || new Date(s.scheduledTime).toLocaleString()}
                 </span>
                 <span className="text-sm text-gray-600">{s.format}</span>
+
                 <div className="flex items-center gap-2">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    s.status === 'upcoming'
-                      ? 'bg-teal-50 text-teal-700'
-                      : 'bg-gray-100 text-gray-500'
-                  }`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === 'upcoming'
+                    ? 'bg-teal-50 text-teal-700'
+                    : 'bg-gray-100 text-gray-500'
+                    }`}>
                     {s.status === 'upcoming' ? 'Upcoming' : 'Completed'}
                   </span>
                   {s.status === 'upcoming' && (
                     <button className="text-xs bg-purple-700 text-white px-2 py-0.5 rounded-lg hover:bg-purple-800">
                       Join
+                    </button>
+                  )}
+                  {s.status === 'completed' && (
+                    <button
+                      onClick={() => navigate(`/report?againstId=${s.tutorId}&againstName=${encodeURIComponent(s.tutorName)}&subject=${encodeURIComponent(s.subject)}`)}
+                      className="text-xs text-red-500 hover:text-red-700 border border-red-200 px-2 py-0.5 rounded-lg hover:bg-red-50 transition-colors">
+                      Report
                     </button>
                   )}
                 </div>

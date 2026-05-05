@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import TutorSidebar from '../components/TutorSidebar'
 import { getTutorSessions } from '../services/api'
 
 export default function SessionManager() {
+  const navigate = useNavigate()
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
@@ -10,7 +12,7 @@ export default function SessionManager() {
   useEffect(() => {
     getTutorSessions()
       .then(data => setSessions(data.sessions || []))
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false))
   }, [])
 
@@ -40,11 +42,10 @@ export default function SessionManager() {
         <div className="flex gap-2 mb-4">
           {[['all', 'All'], ['upcoming', 'Upcoming'], ['completed', 'Completed']].map(([val, label]) => (
             <button key={val} onClick={() => setFilter(val)}
-              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                filter === val
-                  ? 'bg-teal-700 text-white border-teal-700'
-                  : 'border-gray-200 text-gray-500 hover:border-gray-400'
-              }`}>
+              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${filter === val
+                ? 'bg-teal-700 text-white border-teal-700'
+                : 'border-gray-200 text-gray-500 hover:border-gray-400'
+                }`}>
               {label}
             </button>
           ))}
@@ -76,16 +77,22 @@ export default function SessionManager() {
                 <span className="text-sm text-gray-600">{s.date} {s.time}</span>
                 <span className="text-sm text-gray-600">{s.format}</span>
                 <div className="flex items-center gap-2">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    s.status === 'upcoming' ? 'bg-teal-50 text-teal-700' :
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === 'upcoming' ? 'bg-teal-50 text-teal-700' :
                     s.status === 'completed' ? 'bg-gray-100 text-gray-500' :
-                    'bg-amber-50 text-amber-700'
-                  }`}>
+                      'bg-amber-50 text-amber-700'
+                    }`}>
                     {s.status}
                   </span>
                   {s.status === 'upcoming' && (
                     <button className="text-xs bg-teal-700 text-white px-2 py-0.5 rounded-lg hover:bg-teal-800">
                       Join
+                    </button>
+                  )}
+                  {s.status === 'completed' && (
+                    <button
+                      onClick={() => navigate(`/report?againstId=${s.learnerId}&againstName=${encodeURIComponent(s.name)}&subject=${encodeURIComponent(s.course)}`)}
+                      className="text-xs text-red-500 hover:text-red-700 border border-red-200 px-2 py-0.5 rounded-lg hover:bg-red-50 transition-colors">
+                      Report
                     </button>
                   )}
                 </div>

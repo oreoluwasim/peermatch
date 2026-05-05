@@ -16,6 +16,7 @@ import TutorProfile from './pages/TutorProfile'
 import TutorSettings from './pages/TutorSettings'
 import TutorLearners from './pages/TutorLearners'
 import MatchRequests from './pages/MatchRequests'
+import ReportDispute from './pages/ReportDispute'
 import SessionManager from './pages/SessionManager'
 import Sessions from './pages/Sessions'
 import Earnings from './pages/Earnings'
@@ -54,6 +55,7 @@ export default function App() {
       <Route path="/sessions" element={<P><Sessions /></P>} />
       <Route path="/tutor" element={<P><TutorDashboard /></P>} />
       <Route path="/tutor/requests" element={<P><MatchRequests /></P>} />
+      <Route path="/report" element={<P><ReportDispute /></P>} />
       <Route path="/tutor/sessions" element={<P><SessionManager /></P>} />
       <Route path="/tutor/earnings" element={<P><Earnings /></P>} />
       <Route path="/tutor/verify" element={<P><VerificationForm /></P>} />

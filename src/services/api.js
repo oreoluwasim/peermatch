@@ -277,3 +277,9 @@ export const verifyPayment = (reference) =>
   fetch(`${BASE}/payments/verify/${reference}`, {
     headers: authHeaders()
   }).then(handleResponse)
+
+// ── Disputes ──────────────────────────────────────────────
+export const getMyDisputes = () =>
+  fetch(`${BASE}/disputes/mine`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())

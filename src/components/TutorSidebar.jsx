@@ -9,6 +9,7 @@ const nav = [
   { label: 'My learners', path: '/tutor/learners' },
   { label: 'Earnings', path: '/tutor/earnings' },
   { label: 'My profile', path: '/tutor/profile' },
+  { label: 'Report issue', path: '/report' },
   { label: 'Settings', path: '/tutor/settings' },
 ]
 
@@ -52,11 +53,10 @@ export default function TutorSidebar() {
       <nav className="flex-1 py-2">
         {nav.map(item => (
           <button key={item.path} onClick={() => navigate(item.path)}
-            className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-              pathname === item.path
-                ? 'bg-teal-50 text-teal-900 font-medium border-l-2 border-teal-700'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-            }`}>
+            className={`w-full text-left px-4 py-2 text-sm transition-colors ${pathname === item.path
+              ? 'bg-teal-50 text-teal-900 font-medium border-l-2 border-teal-700'
+              : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
+              }`}>
             {item.label}
           </button>
         ))}
