@@ -217,6 +217,35 @@ export const revokeVerification = (userId) =>
     return r.json()
   })
 
+
+export const getAllDisputes = () =>
+  fetch(`${BASE}/disputes/all`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const resolveDispute = (id, resolutionNote) =>
+  fetch(`${BASE}/disputes/${id}/resolve`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ resolution_note: resolutionNote })
+  }).then(r => r.json())
+
+export const fileDispute = (tutorId, disputeType, description) =>
+  fetch(`${BASE}/disputes/file`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({
+      tutor_id: tutorId,
+      dispute_type: disputeType,
+      description: description
+    })
+  }).then(r => r.json())  
 // ── Messages ──────────────────────────────────────────────
 export const getContacts = () =>
   fetch(`${BASE}/messages/contacts`, {
