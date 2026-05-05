@@ -233,7 +233,7 @@ export const resolveDispute = (id, resolutionNote) =>
     body: JSON.stringify({ resolution_note: resolutionNote })
   }).then(r => r.json())
 
-export const fileDispute = (tutorId, disputeType, description) =>
+export const fileDispute = (againstUserId, disputeType, description) =>
   fetch(`${BASE}/disputes/file`, {
     method: 'POST',
     headers: {
@@ -241,11 +241,14 @@ export const fileDispute = (tutorId, disputeType, description) =>
       Authorization: `Bearer ${localStorage.getItem('token')}`
     },
     body: JSON.stringify({
-      tutor_id: tutorId,
+      against_user_id: againstUserId,
       dispute_type: disputeType,
       description: description
     })
-  }).then(r => r.json())  
+  }).then(r => {
+    if (!r.ok) return r.json().then(e => { throw new Error(e.detail) })
+    return r.json()
+  })
 // ── Messages ──────────────────────────────────────────────
 export const getContacts = () =>
   fetch(`${BASE}/messages/contacts`, {
