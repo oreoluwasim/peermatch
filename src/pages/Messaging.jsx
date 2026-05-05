@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
+import { useAuth } from '../services/authContext'
 import Sidebar from '../components/Sidebar'
+import TutorSidebar from '../components/TutorSidebar'
 import { getContacts, getConversation, sendMessage } from '../services/api'
 
 const avatarColors = [
@@ -10,6 +12,7 @@ const avatarColors = [
 ]
 
 export default function Messaging() {
+  const { user } = useAuth()
   const [contacts, setContacts] = useState([])
   const [active, setActive] = useState(null)
   const [messages, setMessages] = useState([])
@@ -17,6 +20,8 @@ export default function Messaging() {
   const [loadingContacts, setLoadingContacts] = useState(true)
   const [loadingMsgs, setLoadingMsgs] = useState(false)
   const bottomRef = useRef(null)
+
+  const SidebarComponent = user?.role === 'tutor' ? TutorSidebar : Sidebar
 
   useEffect(() => {
     getContacts()
@@ -58,7 +63,7 @@ export default function Messaging() {
 
   if (loadingContacts) return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar />
+      <SidebarComponent />
       <main className="flex-1 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading messages...</p>
       </main>
@@ -67,7 +72,7 @@ export default function Messaging() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar />
+      <SidebarComponent />
       <div className="flex-1 flex overflow-hidden bg-white">
 
         {/* Contact list */}

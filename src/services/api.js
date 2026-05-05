@@ -194,6 +194,14 @@ export const approveVerification = (verificationId, action) =>
     headers: authHeaders()
   }).then(handleResponse)
 
+export const revokeVerification = (userId) =>
+  fetch(`${BASE}/admin/users/${userId}/revoke-verification`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => {
+    if (!r.ok) return r.json().then(e => { throw new Error(e.detail) })
+    return r.json()
+  })
 
 // ── Messages ──────────────────────────────────────────────
 export const getContacts = () =>
