@@ -97,6 +97,7 @@ export default function SupportChat() {
         setStatus('open')
         setMessages([])
         setConversationId(null)
+        setInput('')
     }
 
     return (
@@ -117,7 +118,7 @@ export default function SupportChat() {
                             <p className="text-sm font-medium text-gray-900">PeerMatch Support</p>
                             <div className="flex items-center gap-1.5">
                                 <div className={`w-1.5 h-1.5 rounded-full ${status === 'escalated' ? 'bg-amber-500' :
-                                        status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
+                                    status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
                                     }`}></div>
                                 <p className="text-xs text-gray-400">
                                     {status === 'escalated' ? 'Escalated — awaiting admin' :
@@ -196,10 +197,10 @@ export default function SupportChat() {
                                             </p>
                                         )}
                                         <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${m.sender === 'user'
-                                                ? 'bg-purple-700 text-white rounded-br-sm'
-                                                : m.sender === 'admin'
-                                                    ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
-                                                    : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
+                                            ? 'bg-purple-700 text-white rounded-br-sm'
+                                            : m.sender === 'admin'
+                                                ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
+                                                : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
                                             }`}>
                                             {m.content}
                                         </div>
