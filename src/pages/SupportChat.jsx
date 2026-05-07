@@ -89,7 +89,7 @@ export default function SupportChat() {
                             <p className="text-sm font-medium text-gray-900">PeerMatch Support</p>
                             <div className="flex items-center gap-1.5">
                                 <div className={`w-1.5 h-1.5 rounded-full ${status === 'escalated' ? 'bg-amber-500' :
-                                        status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
+                                    status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
                                     }`}></div>
                                 <p className="text-xs text-gray-400">
                                     {status === 'escalated' ? 'Escalated to admin' :
@@ -98,14 +98,32 @@ export default function SupportChat() {
                             </div>
                         </div>
                     </div>
-                    {status !== 'resolved' && messages.length > 0 && (
-                        <button onClick={handleClose}
-                            className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50">
-                            Close conversation
+                    <div className="flex items-center gap-2">
+                        {/* Refresh button — checks for admin replies and status updates */}
+                        <button
+                            onClick={() => {
+                                getSupportConversation()
+                                    .then(data => {
+                                        setMessages(data.messages || [])
+                                        if (data.conversation) setStatus(data.conversation.status)
+                                    })
+                                    .catch(() => { })
+                            }}
+                            className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 flex items-center gap-1.5 transition-colors">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="23 4 23 10 17 10" />
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                            </svg>
+                            Refresh
                         </button>
-                    )}
+                        {status !== 'resolved' && messages.length > 0 && (
+                            <button onClick={handleClose}
+                                className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors">
+                                Close conversation
+                            </button>
+                        )}
+                    </div>
                 </div>
-
                 {/* Messages */}
                 <div className="flex-1 overflow-auto p-6 space-y-4">
                     {loading ? (
@@ -139,10 +157,10 @@ export default function SupportChat() {
                                         </p>
                                     )}
                                     <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${m.sender === 'user'
-                                            ? 'bg-purple-700 text-white rounded-br-sm'
-                                            : m.sender === 'admin'
-                                                ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
-                                                : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
+                                        ? 'bg-purple-700 text-white rounded-br-sm'
+                                        : m.sender === 'admin'
+                                            ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
+                                            : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
                                         }`}>
                                         {m.content}
                                     </div>
