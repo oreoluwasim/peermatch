@@ -8,6 +8,7 @@ export default function Sessions() {
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('All')
+  const [joinSession, setJoinSession] = useState(null)
 
   useEffect(() => {
     getSessions()
@@ -25,20 +26,12 @@ export default function Sessions() {
       .finally(() => setLoading(false))
   }, [])
 
-  const mockSessions = [
-    { id: 1, tutorName: 'Amara Kalu', subject: 'Data Structures', scheduledTime: 'Today · 4:00 PM', format: 'Online', status: 'upcoming' },
-    { id: 2, tutorName: 'Tunde Nwosu', subject: 'Algorithms', scheduledTime: 'Thu · 2:00 PM', format: 'In-person', status: 'upcoming' },
-    { id: 3, tutorName: 'Fatima Musa', subject: 'Linear Algebra', scheduledTime: 'Sat · 11:00 AM', format: 'Online', status: 'upcoming' },
-    { id: 4, tutorName: 'Amara Kalu', subject: 'Data Structures', scheduledTime: 'Apr 18 · 4:00 PM', format: 'Online', status: 'completed' },
-    { id: 5, tutorName: 'Tunde Nwosu', subject: 'Algorithms', scheduledTime: 'Apr 15 · 2:00 PM', format: 'Online', status: 'completed' },
-  ]
-
   const displayed = sessions
   const filtered = filter === 'All' ? displayed : displayed.filter(s => s.status === filter.toLowerCase())
 
   if (loading) return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <main className="flex-1 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading sessions...</p>
       </main>
@@ -47,8 +40,52 @@ export default function Sessions() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar role="learner" />
+      <Sidebar />
       <main className="flex-1 overflow-auto p-6">
+
+        {/* Join modal */}
+        {joinSession && (
+          <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
+              <div className="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center mx-auto mb-4">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                  stroke="#6d28d9" strokeWidth="2">
+                  <path d="M15 10l4.553-2.069A1 1 0 0 1 21 8.82v6.36a1 1 0 0 1-1.447.894L15 14" />
+                  <rect x="3" y="6" width="12" height="12" rx="2" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-gray-900 text-center mb-1">
+                Join session with {joinSession.tutorName}
+              </p>
+              <p className="text-xs text-gray-500 text-center mb-1">
+                {joinSession.subject} · {joinSession.scheduledTime}
+              </p>
+              <p className="text-xs text-gray-500 text-center mb-4">
+                Format: {joinSession.format}
+              </p>
+              <div className="bg-purple-50 border border-purple-100 rounded-xl p-4 mb-4">
+                <p className="text-xs text-purple-800 text-center leading-relaxed">
+                  This session is conducted via your agreed platform with your tutor.
+                  Check your <span className="font-medium">Messages</span> for the
+                  session link or meeting details.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setJoinSession(null); navigate('/messages') }}
+                  className="flex-1 py-2 bg-purple-700 text-white text-sm rounded-lg hover:bg-purple-800 transition-colors">
+                  Go to messages
+                </button>
+                <button
+                  onClick={() => setJoinSession(null)}
+                  className="flex-1 py-2 border border-gray-200 text-gray-600 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-xl font-medium text-gray-900">Sessions</h1>
@@ -88,7 +125,8 @@ export default function Sessions() {
               <span>Status</span>
             </div>
             {filtered.map((s, i) => (
-              <div key={s.id || i} className="grid grid-cols-5 px-4 py-3 border-b border-gray-50 last:border-0 items-center">
+              <div key={s.id || i}
+                className="grid grid-cols-5 px-4 py-3 border-b border-gray-50 last:border-0 items-center">
                 <div className="col-span-2 flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-xs font-medium text-purple-800">
                     {s.tutorName?.split(' ').map(n => n[0]).join('') || 'TU'}
@@ -98,11 +136,8 @@ export default function Sessions() {
                     <p className="text-xs text-gray-500">{s.subject}</p>
                   </div>
                 </div>
-                <span className="text-sm text-gray-600">
-                  {s.scheduledTime || new Date(s.scheduledTime).toLocaleString()}
-                </span>
+                <span className="text-sm text-gray-600">{s.scheduledTime}</span>
                 <span className="text-sm text-gray-600">{s.format}</span>
-
                 <div className="flex items-center gap-2">
                   <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === 'upcoming'
                     ? 'bg-teal-50 text-teal-700'
@@ -111,7 +146,9 @@ export default function Sessions() {
                     {s.status === 'upcoming' ? 'Upcoming' : 'Completed'}
                   </span>
                   {s.status === 'upcoming' && (
-                    <button className="text-xs bg-purple-700 text-white px-2 py-0.5 rounded-lg hover:bg-purple-800">
+                    <button
+                      onClick={() => setJoinSession(s)}
+                      className="text-xs bg-purple-700 text-white px-2 py-0.5 rounded-lg hover:bg-purple-800">
                       Join
                     </button>
                   )}
