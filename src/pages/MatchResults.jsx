@@ -29,9 +29,13 @@ export default function MatchResults() {
     }
   }
 
-  const filtered = filter === 'All' ? matches : matches.filter(m =>
-    filter === 'Tutor' ? true : false
-  )
+  const filtered = filter === 'All'
+    ? matches
+    : matches.filter(m => {
+      if (filter === 'Tutor') return m.match_type === 'tutoring'
+      if (filter === 'Study partner') return m.match_type === 'study_partner'
+      return true
+    })
 
   if (profileReady === null) return (
     <div className="flex h-screen bg-gray-50">
@@ -68,7 +72,9 @@ export default function MatchResults() {
         </div>
 
         {error ? (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">{error}</div>
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+            {error}
+          </div>
         ) : matches.length === 0 ? (
           <div className="bg-white border border-gray-100 rounded-xl p-8 text-center">
             <p className="text-sm font-medium text-gray-900 mb-1">No matches found yet</p>
@@ -86,22 +92,41 @@ export default function MatchResults() {
               </div>
               <div>
                 <p className="text-sm font-medium text-purple-900">ML engine ran successfully</p>
-                <p className="text-xs text-purple-600">{matches.length} matches found based on your courses, GPA, learning style and availability</p>
+                <p className="text-xs text-purple-600">
+                  {matches.length} matches found based on your courses, GPA, learning style and availability
+                </p>
               </div>
             </div>
 
             <div className="flex gap-2 mb-4">
-              {['All', 'Tutor', 'Study partner'].map(f => (
+              {[
+                ['All', matches.length],
+                ['Tutor', matches.filter(m => m.match_type === 'tutoring').length],
+                ['Study partner', matches.filter(m => m.match_type === 'study_partner').length]
+              ].map(([f, count]) => (
                 <button key={f} onClick={() => setFilter(f)}
-                  className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${
-                    filter === f ? 'bg-purple-700 text-white border-purple-700' : 'border-gray-200 text-gray-500 hover:border-gray-400'
-                  }`}>{f}</button>
+                  className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${filter === f
+                    ? 'bg-purple-700 text-white border-purple-700'
+                    : 'border-gray-200 text-gray-500 hover:border-gray-400'
+                    }`}>
+                  {f}{count > 0 && (
+                    <span className={`text-xs ml-1 ${filter === f ? 'text-purple-200' : 'text-gray-400'
+                      }`}>({count})</span>
+                  )}
+                </button>
               ))}
             </div>
 
             <div className="space-y-3">
-              {matches.map((m, i) => (
-                <div key={m.tutor_id} className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-4">
+              {filtered.length === 0 ? (
+                <div className="bg-white border border-gray-100 rounded-xl p-6 text-center">
+                  <p className="text-sm text-gray-500">
+                    No {filter.toLowerCase()} matches found
+                  </p>
+                </div>
+              ) : filtered.map((m, i) => (
+                <div key={m.tutor_id}
+                  className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-4">
                   <span className="text-xs text-gray-400 w-4">#{i + 1}</span>
                   <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-sm font-medium text-purple-800">
                     {m.initials}
@@ -112,19 +137,24 @@ export default function MatchResults() {
                       {m.department} · {m.year}
                       {m.learning_style && ` · ${m.learning_style} learner`}
                     </p>
+                    <p className="text-xs text-gray-400 mt-0.5 capitalize">
+                      {m.match_type === 'study_partner' ? 'Study partner' : 'Tutor'}
+                    </p>
                     {m.expertise && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {JSON.parse(m.expertise || '[]').slice(0, 3).map(e => (
-                          <span key={e} className="text-xs bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded">{e}</span>
+                          <span key={e}
+                            className="text-xs bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded">
+                            {e}
+                          </span>
                         ))}
                       </div>
                     )}
                   </div>
                   <div className="text-center">
-                    <p className={`text-lg font-medium ${
-                      m.compatibility_score >= 85 ? 'text-teal-700' :
+                    <p className={`text-lg font-medium ${m.compatibility_score >= 85 ? 'text-teal-700' :
                       m.compatibility_score >= 70 ? 'text-purple-700' : 'text-amber-600'
-                    }`}>{m.compatibility_score}%</p>
+                      }`}>{m.compatibility_score}%</p>
                     <p className="text-xs text-gray-400">match</p>
                   </div>
                   {requested.includes(m.tutor_id) ? (
