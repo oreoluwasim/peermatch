@@ -168,8 +168,12 @@ export default function MatchResults() {
                       }`}>{m.compatibility_score}%</p>
                     <p className="text-xs text-gray-400">match</p>
                   </div>
-                  {requested.includes(m.tutor_id) ? (
+                  {m.request_status === 'accepted' ? (
                     <span className="text-xs px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                      Matched ✓
+                    </span>
+                  ) : m.request_status === 'pending' || requested.includes(m.tutor_id) ? (
+                    <span className="text-xs px-3 py-1.5 rounded-lg bg-gray-50 text-gray-500 border border-gray-200">
                       Requested ✓
                     </span>
                   ) : (
