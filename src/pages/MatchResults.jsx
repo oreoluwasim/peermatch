@@ -15,14 +15,25 @@ export default function MatchResults() {
 
   useEffect(() => {
     getMatches()
-      .then(data => setMatches(data.matches || []))
+      .then(data => {
+        setMatches(data.matches || [])
+        // Pre-populate requested state from existing pending requests
+        const alreadyRequested = (data.matches || [])
+          .filter(m => m.already_requested)
+          .map(m => m.tutor_id)
+        setRequested(alreadyRequested)
+      })
       .catch(() => setError('Could not load matches. Make sure you are logged in.'))
       .finally(() => setLoading(false))
   }, [])
 
   const handleRequest = async (match) => {
     try {
-      await requestMatch(match.tutor_id, match.subject || 'General', 'tutoring')
+      await requestMatch(
+        match.tutor_id,
+        match.subject || 'General',
+        match.match_type || 'tutoring'  // use the actual match type
+      )
       setRequested(prev => [...prev, match.tutor_id])
     } catch (err) {
       alert('Could not send request. You may have already requested this tutor.')
