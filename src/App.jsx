@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Registration from './pages/Registration'
 import ProfileSetup from './pages/ProfileSetup'
 import LearnerDashboard from './pages/LearnerDashboard'
+import LearnerMatchRequests from './pages/LearnerMatchRequests'
 import MatchResults from './pages/MatchResults'
 import AIStudyBot from './pages/AIStudyBot'
 import BookSession from './pages/BookSession'
@@ -47,6 +48,7 @@ export default function App() {
       <Route path="/register" element={<Registration />} />
       <Route path="/profile-setup" element={<P><ProfileSetup /></P>} />
       <Route path="/dashboard" element={<P><LearnerDashboard /></P>} />
+      <Route path="/requests" element={<P><LearnerMatchRequests /></P>} />
       <Route path="/matches" element={<P><MatchResults /></P>} />
       <Route path="/ai-bot" element={<P><AIStudyBot /></P>} />
       <Route path="/book-session" element={<P><BookSession /></P>} />

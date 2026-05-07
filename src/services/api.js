@@ -58,6 +58,12 @@ export const editLearnerProfile = (data) =>
     },
     body: JSON.stringify(data)
   }).then(r => r.json())
+
+export const getLearnerIncomingRequests = () =>
+  fetch(`${BASE}/match/requests/incoming-learner`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())  
+
 // ── Matching ──────────────────────────────────────────
 export const getProfileStatus = () =>
   fetch(`${BASE}/learner/profile-status`, {

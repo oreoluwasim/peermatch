@@ -5,6 +5,7 @@ const learnerNav = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'Find a match', path: '/matches' },
   { label: 'Sessions', path: '/sessions' },
+  { label: 'Study requests', path: '/requests' },
   { label: 'Messages', path: '/messages' },
   { label: 'Support', path: '/support' },
   { label: 'AI study bot', path: '/ai-bot' },
