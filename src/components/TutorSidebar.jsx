@@ -6,6 +6,7 @@ const nav = [
   { label: 'Match requests', path: '/tutor/requests' },
   { label: 'Sessions', path: '/tutor/sessions' },
   { label: 'Messages', path: '/messages' },
+  { label: 'Support', path: '/support' },
   { label: 'My learners', path: '/tutor/learners' },
   { label: 'Earnings', path: '/tutor/earnings' },
   { label: 'My profile', path: '/tutor/profile' },

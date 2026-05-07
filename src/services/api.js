@@ -286,3 +286,54 @@ export const getMyDisputes = () =>
   fetch(`${BASE}/disputes/mine`, {
     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
   }).then(r => r.json())
+
+// ── Support ──────────────────────────────────────────────
+export const sendSupportMessage = (message, disputeId = null) =>
+  fetch(`${BASE}/support/message`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ message, dispute_id: disputeId })
+  }).then(r => {
+    if (!r.ok) return r.json().then(e => { throw new Error(e.detail) })
+    return r.json()
+  })
+
+export const getSupportConversation = () =>
+  fetch(`${BASE}/support/conversation`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const closeSupportConversation = () =>
+  fetch(`${BASE}/support/conversation/close`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const getAdminSupportConversations = () =>
+  fetch(`${BASE}/support/admin/conversations`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const getAdminConversationMessages = (id) =>
+  fetch(`${BASE}/support/admin/conversations/${id}`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())
+
+export const adminReply = (id, message) =>
+  fetch(`${BASE}/support/admin/conversations/${id}/reply`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ message })
+  }).then(r => r.json())
+
+export const adminResolveConversation = (id) =>
+  fetch(`${BASE}/support/admin/conversations/${id}/resolve`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  }).then(r => r.json())

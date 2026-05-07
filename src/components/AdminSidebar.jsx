@@ -5,6 +5,7 @@ const nav = [
   { label: 'User management', path: '/admin/users' },
   { label: 'Tutor approvals', path: '/admin/approvals' },
   { label: 'Disputes', path: '/admin/disputes' },
+  { label: 'Support inbox', path: '/admin/support' },
   { label: 'System settings', path: '/admin/settings' },
 ]
 
@@ -24,11 +25,10 @@ export default function AdminSidebar() {
       <nav className="flex-1 py-3">
         {nav.map(item => (
           <button key={item.path} onClick={() => navigate(item.path)}
-            className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-              pathname === item.path
+            className={`w-full text-left px-4 py-2 text-sm transition-colors ${pathname === item.path
                 ? 'bg-red-50 text-red-900 font-medium border-l-2 border-red-600'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-            }`}>
+              }`}>
             {item.label}
           </button>
         ))}

@@ -27,6 +27,8 @@ import UserManagement from './pages/UserManagement'
 import TutorApprovals from './pages/TutorApprovals'
 import Disputes from './pages/Disputes'
 import PaymentVerify from './pages/PaymentVerify'
+import SupportChat from './pages/SupportChat'
+import AdminSupport from './pages/AdminSupport'
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth()
@@ -68,6 +70,8 @@ export default function App() {
       <Route path="/admin/approvals" element={<P><TutorApprovals /></P>} />
       <Route path="/admin/disputes" element={<P><Disputes /></P>} />
       <Route path="/payment/verify" element={<P><PaymentVerify /></P>} />
+      <Route path="/support" element={<P><SupportChat /></P>} />
+      <Route path="/admin/support" element={<P><AdminSupport /></P>} />
     </Routes>
   )
 }
