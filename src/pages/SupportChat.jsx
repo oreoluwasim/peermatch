@@ -24,27 +24,54 @@ export default function SupportChat() {
     const SidebarComponent = user?.role === 'tutor' ? TutorSidebar : Sidebar
 
     const fetchConversation = () => {
+        // Don't fetch if user not loaded yet
+        if (!user) return Promise.resolve()
         return getSupportConversation()
             .then(data => {
-                setMessages(data.messages || [])
                 if (data.conversation) {
                     setStatus(data.conversation.status)
                     setConversationId(data.conversation.id)
+                    setMessages(data.messages || [])
                 } else {
                     setStatus('open')
                     setConversationId(null)
+                    // Only clear messages if we never had a conversation
+                    setMessages([])
                 }
             })
             .catch(() => { })
     }
 
+    // Wait for user to be loaded before fetching — fixes reload clearing chat
     useEffect(() => {
+        if (!user) return
         fetchConversation().finally(() => setLoading(false))
-    }, [])
+    }, [user])
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [messages])
+
+    // Poll for admin replies and status changes every 15 seconds
+    // This replaces the manual refresh button entirely
+    useEffect(() => {
+        if (!user) return
+        const interval = setInterval(() => {
+            getSupportConversation()
+                .then(data => {
+                    if (data.conversation) {
+                        setStatus(data.conversation.status)
+                        setConversationId(data.conversation.id)
+                        // Only update messages if count changed — avoids clearing optimistic msgs
+                        if (data.messages && data.messages.length !== messages.length) {
+                            setMessages(data.messages)
+                        }
+                    }
+                })
+                .catch(() => { })
+        }, 15000)
+        return () => clearInterval(interval)
+    }, [user, messages.length])
 
     const handleSend = async (text) => {
         const msg = text || input.trim()
@@ -53,7 +80,7 @@ export default function SupportChat() {
         setSending(true)
 
         const tempUserMsg = {
-            id: Date.now(),
+            id: `temp-${Date.now()}`,
             sender: 'user',
             content: msg,
             createdAt: new Date().toLocaleTimeString('en-GB', {
@@ -64,25 +91,32 @@ export default function SupportChat() {
 
         try {
             const res = await sendSupportMessage(msg)
-            // Always render as 'ai' — escalation is a status change, not a sender change
+            // Always render AI response as 'ai' bubble — never 'admin'
             const aiMsg = {
-                id: Date.now() + 1,
+                id: `ai-${Date.now()}`,
                 sender: 'ai',
                 content: res.answer,
                 createdAt: new Date().toLocaleTimeString('en-GB', {
                     hour: '2-digit', minute: '2-digit'
                 })
             }
-            setMessages(prev => [...prev, aiMsg])
+            setMessages(prev => [
+                ...prev.filter(m => m.id !== tempUserMsg.id),
+                { ...tempUserMsg, id: Date.now() - 1 },
+                aiMsg
+            ])
             setStatus(res.status)
             if (res.conversationId) setConversationId(res.conversationId)
         } catch {
-            setMessages(prev => [...prev, {
-                id: Date.now() + 1,
-                sender: 'ai',
-                content: 'Something went wrong. Please try again.',
-                createdAt: ''
-            }])
+            setMessages(prev => [
+                ...prev,
+                {
+                    id: `err-${Date.now()}`,
+                    sender: 'ai',
+                    content: 'Something went wrong. Please try again.',
+                    createdAt: ''
+                }
+            ])
         } finally {
             setSending(false)
         }
@@ -90,7 +124,8 @@ export default function SupportChat() {
 
     const handleClose = async () => {
         await closeSupportConversation()
-        setStatus('resolved')
+        // Fetch fresh to get the closing message
+        await fetchConversation()
     }
 
     const handleNewConversation = () => {
@@ -105,7 +140,7 @@ export default function SupportChat() {
             <SidebarComponent />
             <div className="flex-1 flex flex-col overflow-hidden">
 
-                {/* Header */}
+                {/* Header — no refresh button, polling handles updates */}
                 <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center">
@@ -118,7 +153,7 @@ export default function SupportChat() {
                             <p className="text-sm font-medium text-gray-900">PeerMatch Support</p>
                             <div className="flex items-center gap-1.5">
                                 <div className={`w-1.5 h-1.5 rounded-full ${status === 'escalated' ? 'bg-amber-500' :
-                                    status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
+                                        status === 'resolved' ? 'bg-gray-400' : 'bg-green-500'
                                     }`}></div>
                                 <p className="text-xs text-gray-400">
                                     {status === 'escalated' ? 'Escalated — awaiting admin' :
@@ -128,25 +163,13 @@ export default function SupportChat() {
                             </div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        {/* Refresh — re-fetches full conversation including resolved status */}
-                        <button
-                            onClick={fetchConversation}
-                            className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 flex items-center gap-1.5 transition-colors">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" strokeWidth="2">
-                                <polyline points="23 4 23 10 17 10" />
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                            </svg>
-                            Refresh
+                    {status !== 'resolved' && messages.length > 0 && (
+                        <button onClick={handleClose}
+                            className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200
+                px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors">
+                            Close conversation
                         </button>
-                        {status !== 'resolved' && messages.length > 0 && (
-                            <button onClick={handleClose}
-                                className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors">
-                                Close
-                            </button>
-                        )}
-                    </div>
+                    )}
                 </div>
 
                 {/* Messages */}
@@ -155,8 +178,7 @@ export default function SupportChat() {
                         <p className="text-xs text-gray-400 text-center">Loading...</p>
                     ) : messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-center">
-                            <div className="w-14 h-14 rounded-full bg-purple-50 flex items-center
-                justify-center mb-4">
+                            <div className="w-14 h-14 rounded-full bg-purple-50 flex items-center justify-center mb-4">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                     stroke="#6d28d9" strokeWidth="1.5">
                                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -166,11 +188,11 @@ export default function SupportChat() {
                             <p className="text-xs text-gray-400 max-w-xs mb-6">
                                 Ask anything about PeerMatch — matching, sessions, payments, or your account.
                             </p>
-                            {/* Quick reply chips on empty state */}
                             <div className="flex flex-wrap gap-2 justify-center max-w-sm">
                                 {QUICK_REPLIES.map(q => (
                                     <button key={q} onClick={() => handleSend(q)}
-                                        className="text-xs px-3 py-1.5 border border-purple-200 text-purple-700 rounded-full hover:bg-purple-50 transition-colors">
+                                        className="text-xs px-3 py-1.5 border border-purple-200 text-purple-700
+                      rounded-full hover:bg-purple-50 transition-colors">
                                         {q}
                                     </button>
                                 ))}
@@ -197,10 +219,10 @@ export default function SupportChat() {
                                             </p>
                                         )}
                                         <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${m.sender === 'user'
-                                            ? 'bg-purple-700 text-white rounded-br-sm'
-                                            : m.sender === 'admin'
-                                                ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
-                                                : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
+                                                ? 'bg-purple-700 text-white rounded-br-sm'
+                                                : m.sender === 'admin'
+                                                    ? 'bg-red-50 text-gray-900 border border-red-100 rounded-bl-sm'
+                                                    : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
                                             }`}>
                                             {m.content}
                                         </div>
@@ -221,7 +243,7 @@ export default function SupportChat() {
                             {status === 'resolved' && (
                                 <div className="flex justify-center">
                                     <span className="text-xs bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full">
-                                        This conversation has been resolved by admin
+                                        This conversation has been resolved
                                     </span>
                                 </div>
                             )}
@@ -233,8 +255,7 @@ export default function SupportChat() {
                 justify-center text-xs font-medium text-purple-700 mr-2">
                                 AI
                             </div>
-                            <div className="bg-white border border-gray-100 rounded-2xl rounded-bl-sm
-                px-4 py-3">
+                            <div className="bg-white border border-gray-100 rounded-2xl rounded-bl-sm px-4 py-3">
                                 <div className="flex gap-1">
                                     {[0, 150, 300].map(delay => (
                                         <div key={delay}
@@ -252,6 +273,9 @@ export default function SupportChat() {
                 {/* Input area */}
                 {status === 'resolved' ? (
                     <div className="bg-white border-t border-gray-100 p-4 text-center">
+                        <p className="text-xs text-gray-400 mb-2">
+                            This conversation has been closed
+                        </p>
                         <button onClick={handleNewConversation}
                             className="text-sm text-purple-700 hover:underline">
                             Start a new conversation
@@ -259,7 +283,6 @@ export default function SupportChat() {
                     </div>
                 ) : (
                     <div className="bg-white border-t border-gray-100 p-4">
-                        {/* Quick reply chips — show when there are messages */}
                         {messages.length > 0 && messages.length < 6 && (
                             <div className="flex flex-wrap gap-2 mb-3">
                                 {QUICK_REPLIES.map(q => (
