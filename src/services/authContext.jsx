@@ -15,22 +15,38 @@ export function AuthProvider({ children }) {
       return
     }
 
-    // Validate token against the backend
-    fetch(`${BASE}/learner/dashboard`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+    let parsedUser
+    try {
+      parsedUser = JSON.parse(stored)
+    } catch {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      setChecking(false)
+      return
+    }
+
+    // Use a role-appropriate endpoint for token validation
+    const validationUrl =
+      parsedUser.role === 'admin'
+        ? `${BASE}/admin/dashboard`
+        : parsedUser.role === 'tutor'
+          ? `${BASE}/tutor/dashboard`
+          : `${BASE}/learner/dashboard`
+
+    fetch(validationUrl, {
+      headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
         if (res.ok) {
-          setUser(JSON.parse(stored))
+          setUser(parsedUser)
         } else {
-          // Token is invalid — clear everything
           localStorage.removeItem('token')
           localStorage.removeItem('user')
         }
       })
       .catch(() => {
-        // Network error — keep the stored user to avoid logging out offline users
-        setUser(JSON.parse(stored))
+        // Network error — keep stored user to avoid logging out offline users
+        setUser(parsedUser)
       })
       .finally(() => setChecking(false))
   }, [])
@@ -47,7 +63,6 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  // Don't render anything until token check is done
   if (checking) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <p className="text-sm text-gray-400">Loading...</p>
