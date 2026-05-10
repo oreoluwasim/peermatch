@@ -189,16 +189,53 @@ export default function BookSession() {
           {selectedPeer && (
             <div className="bg-white border border-gray-100 rounded-xl p-4">
               <p className="text-sm font-medium text-gray-900 mb-3">Subject</p>
-              <input
-                type="text"
-                value={subject}
-                onChange={e => setSubject(e.target.value)}
-                placeholder="e.g. Data Structures, Calculus II"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-purple-500"
-              />
+              {(() => {
+                let options = []
+                try {
+                  const raw = selectedPeer.courses
+                  if (raw) options = JSON.parse(raw)
+                } catch {
+                  options = []
+                }
+                if (selectedPeer.expertise) options = [selectedPeer.expertise, ...options]
+                // deduplicate
+                options = [...new Set(options)].filter(Boolean)
+
+                return options.length > 0 ? (
+                  <>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {options.map(opt => (
+                        <button
+                          key={opt}
+                          onClick={() => setSubject(opt)}
+                          className={`px-3 py-1.5 text-xs rounded-full border transition-colors ${subject === opt
+                            ? 'bg-purple-700 text-white border-purple-700'
+                            : 'border-gray-200 text-gray-600 hover:border-purple-400'
+                            }`}>
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="text"
+                      value={subject}
+                      onChange={e => setSubject(e.target.value)}
+                      placeholder="Or type a custom subject..."
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-purple-500"
+                    />
+                  </>
+                ) : (
+                  <input
+                    type="text"
+                    value={subject}
+                    onChange={e => setSubject(e.target.value)}
+                    placeholder="e.g. Data Structures, Calculus II"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-purple-500"
+                  />
+                )
+              })()}
             </div>
           )}
-
           {/* Date & time */}
           <div className="bg-white border border-gray-100 rounded-xl p-4">
             <p className="text-sm font-medium text-gray-900 mb-3">Date & time</p>
