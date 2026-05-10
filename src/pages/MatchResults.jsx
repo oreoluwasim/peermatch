@@ -169,9 +169,16 @@ export default function MatchResults() {
                     <p className="text-xs text-gray-400">match</p>
                   </div>
                   {m.request_status === 'accepted' ? (
-                    <span className="text-xs px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
-                      Matched ✓
-                    </span>
+                    <div className="flex flex-col gap-1.5 items-end">
+                      <span className="text-xs px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                        Matched ✓
+                      </span>
+                      <button
+                        onClick={() => navigate(`/messages?user=${m.tutor_id}`)}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white text-purple-700 border border-purple-200 hover:bg-purple-50 transition-colors">
+                        Message
+                      </button>
+                    </div>
                   ) : m.request_status === 'pending' || requested.includes(m.tutor_id) ? (
                     <span className="text-xs px-3 py-1.5 rounded-lg bg-gray-50 text-gray-500 border border-gray-200">
                       Requested ✓
