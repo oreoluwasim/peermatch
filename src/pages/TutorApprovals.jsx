@@ -16,7 +16,7 @@ export default function TutorApprovals() {
         setVerifications(data.verifications || [])
         setVerifiedTutors(data.verifiedTutors || [])
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false))
   }, [])
 
@@ -79,11 +79,10 @@ export default function TutorApprovals() {
 
         {/* Toast */}
         {toast && (
-          <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg text-sm font-medium shadow-lg ${
-            toast.type === 'success'
+          <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg text-sm font-medium shadow-lg ${toast.type === 'success'
               ? 'bg-green-50 text-green-800 border border-green-200'
               : 'bg-red-50 text-red-800 border border-red-200'
-          }`}>
+            }`}>
             {toast.type === 'success' ? '✓ ' : '✕ '}{toast.msg}
           </div>
         )}
@@ -150,6 +149,32 @@ export default function TutorApprovals() {
                     </div>
                   )}
 
+                  {/* Submitted files */}
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {v.credential_file && (
+                      <div className="flex items-center gap-1.5 bg-blue-50 border border-blue-100 rounded-lg px-3 py-1.5">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2">
+                          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+                        </svg>
+                        <span className="text-xs text-blue-700">
+                          Transcript: {v.credential_file.split('/').pop()}
+                        </span>
+                      </div>
+                    )}
+                    {v.credential_file_2 && (
+                      <div className="flex items-center gap-1.5 bg-purple-50 border border-purple-100 rounded-lg px-3 py-1.5">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2">
+                          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+                        </svg>
+                        <span className="text-xs text-purple-700">
+                          Recommendation: {v.credential_file_2.split('/').pop()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
                   {action === 'approve' ? (
                     <p className="text-sm text-center py-2 bg-teal-50 text-teal-800 rounded-lg">
                       Approved — tutor account activated ✓
@@ -192,9 +217,8 @@ export default function TutorApprovals() {
           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
             {verifiedTutors.map((t, i) => (
               <div key={t.id}
-                className={`flex items-center gap-4 px-5 py-3.5 ${
-                  i < verifiedTutors.length - 1 ? 'border-b border-gray-50' : ''
-                }`}>
+                className={`flex items-center gap-4 px-5 py-3.5 ${i < verifiedTutors.length - 1 ? 'border-b border-gray-50' : ''
+                  }`}>
                 <div className="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-xs font-medium text-teal-800">
                   {t.name.split(' ').map(n => n[0]).join('')}
                 </div>
