@@ -39,6 +39,7 @@ export default function BookSession() {
     setSelectedPeer(p)
     setSubject('')
   }
+
   const handleBook = async () => {
     if (!selectedPeer || !subject.trim() || !date || !time || !format) return
     setLoading(true)
@@ -74,6 +75,35 @@ export default function BookSession() {
     } finally {
       setPayLoading(false)
     }
+  }
+
+  const getSubjectOptions = (peer) => {
+    let options = []
+
+    // Parse courses (JSON array string)
+    try {
+      if (peer.courses) {
+        const parsed = JSON.parse(peer.courses)
+        options = Array.isArray(parsed) ? parsed : []
+      }
+    } catch { options = [] }
+
+    // Parse expertise (could be plain string or JSON array)
+    if (peer.expertise) {
+      try {
+        const parsed = JSON.parse(peer.expertise)
+        if (Array.isArray(parsed)) {
+          options = [...parsed, ...options]
+        } else {
+          options = [peer.expertise, ...options]
+        }
+      } catch {
+        options = [peer.expertise, ...options]
+      }
+    }
+
+    // deduplicate and clean
+    return [...new Set(options)].filter(Boolean)
   }
 
   if (booked) return (
@@ -162,8 +192,8 @@ export default function BookSession() {
               return (
                 <div key={p.id} onClick={() => handleSelectPeer(p)}
                   className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer mb-2 last:mb-0 transition-colors ${selectedPeer?.id === p.id
-                    ? 'border-purple-500 bg-purple-50'
-                    : 'border-gray-100 hover:border-gray-300'
+                      ? 'border-purple-500 bg-purple-50'
+                      : 'border-gray-100 hover:border-gray-300'
                     }`}>
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium text-white ${isStudyPartner ? 'bg-teal-500' : 'bg-purple-700'
                     }`}>
@@ -181,22 +211,12 @@ export default function BookSession() {
           </div>
 
           {/* Subject — only show after peer selected */}
-          {selectedPeer && (
-            <div className="bg-white border border-gray-100 rounded-xl p-4">
-              <p className="text-sm font-medium text-gray-900 mb-3">Subject</p>
-              {(() => {
-                let options = []
-                try {
-                  const raw = selectedPeer.courses
-                  if (raw) options = JSON.parse(raw)
-                } catch {
-                  options = []
-                }
-                if (selectedPeer.expertise) options = [selectedPeer.expertise, ...options]
-                // deduplicate
-                options = [...new Set(options)].filter(Boolean)
-
-                return options.length > 0 ? (
+          {selectedPeer && (() => {
+            const options = getSubjectOptions(selectedPeer)
+            return (
+              <div className="bg-white border border-gray-100 rounded-xl p-4">
+                <p className="text-sm font-medium text-gray-900 mb-3">Subject</p>
+                {options.length > 0 ? (
                   <>
                     <div className="flex flex-wrap gap-2 mb-3">
                       {options.map(opt => (
@@ -204,8 +224,8 @@ export default function BookSession() {
                           key={opt}
                           onClick={() => setSubject(opt)}
                           className={`px-3 py-1.5 text-xs rounded-full border transition-colors ${subject === opt
-                            ? 'bg-purple-700 text-white border-purple-700'
-                            : 'border-gray-200 text-gray-600 hover:border-purple-400'
+                              ? 'bg-purple-700 text-white border-purple-700'
+                              : 'border-gray-200 text-gray-600 hover:border-purple-400'
                             }`}>
                           {opt}
                         </button>
@@ -227,10 +247,11 @@ export default function BookSession() {
                     placeholder="e.g. Data Structures, Calculus II"
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-purple-500"
                   />
-                )
-              })()}
-            </div>
-          )}
+                )}
+              </div>
+            )
+          })()}
+
           {/* Date & time */}
           <div className="bg-white border border-gray-100 rounded-xl p-4">
             <p className="text-sm font-medium text-gray-900 mb-3">Date & time</p>
@@ -241,8 +262,8 @@ export default function BookSession() {
               {times.map(t => (
                 <button key={t} onClick={() => setTime(t)}
                   className={`py-2 text-xs rounded-lg border transition-colors ${time === t
-                    ? 'bg-purple-700 text-white border-purple-700'
-                    : 'border-gray-200 text-gray-600 hover:border-purple-400'
+                      ? 'bg-purple-700 text-white border-purple-700'
+                      : 'border-gray-200 text-gray-600 hover:border-purple-400'
                     }`}>{t}</button>
               ))}
             </div>
@@ -255,8 +276,8 @@ export default function BookSession() {
               {['Online', 'In-person'].map(f => (
                 <button key={f} onClick={() => setFormat(f)}
                   className={`flex-1 py-2.5 text-sm rounded-lg border transition-colors ${format === f
-                    ? 'bg-purple-700 text-white border-purple-700'
-                    : 'border-gray-200 text-gray-600 hover:border-purple-400'
+                      ? 'bg-purple-700 text-white border-purple-700'
+                      : 'border-gray-200 text-gray-600 hover:border-purple-400'
                     }`}>{f}</button>
               ))}
             </div>
