@@ -37,13 +37,8 @@ export default function BookSession() {
 
   const handleSelectPeer = (p) => {
     setSelectedPeer(p)
-    // Pre-fill subject from their expertise or first course, but let user edit it
-    if (!subject) {
-      const hint = p.expertise || (p.courses ? JSON.parse(p.courses || '[]')[0] : '') || ''
-      setSubject(hint)
-    }
+    setSubject('')
   }
-
   const handleBook = async () => {
     if (!selectedPeer || !subject.trim() || !date || !time || !format) return
     setLoading(true)
