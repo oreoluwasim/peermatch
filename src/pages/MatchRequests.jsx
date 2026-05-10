@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import TutorSidebar from '../components/TutorSidebar'
 import { getIncomingRequests, respondToMatch } from '../services/api'
 
 export default function MatchRequests() {
+  const navigate = useNavigate()
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [actioned, setActioned] = useState({})
@@ -57,6 +59,8 @@ export default function MatchRequests() {
           <div className="space-y-3">
             {requests.map(r => {
               const action = actioned[r.id]
+              const isAccepted = action === 'accept' || r.status === 'accepted'
+
               return (
                 <div key={r.id} className="bg-white border border-gray-100 rounded-xl p-4">
                   <div className="flex items-center gap-4 mb-3">
@@ -74,10 +78,17 @@ export default function MatchRequests() {
                     </span>
                   </div>
 
-                  {action === 'accept' ? (
-                    <p className="text-xs text-teal-700 text-center py-2 bg-teal-50 rounded-lg">
-                      Accepted — session will be scheduled ✓
-                    </p>
+                  {isAccepted ? (
+                    <div className="space-y-2">
+                      <p className="text-xs text-teal-700 text-center py-2 bg-teal-50 rounded-lg">
+                        Accepted — session will be scheduled ✓
+                      </p>
+                      <button
+                        onClick={() => navigate(`/messages?user=${r.learner_id}`)}
+                        className="w-full py-2 border border-purple-200 text-purple-700 text-sm rounded-lg hover:bg-purple-50 transition-colors">
+                        Message {r.name.split(' ')[0]}
+                      </button>
+                    </div>
                   ) : action === 'decline' ? (
                     <p className="text-xs text-gray-400 text-center py-2">Declined</p>
                   ) : (
